@@ -314,3 +314,12 @@ csconvert.exe verify --out D:\convert-out\java-demo --timeout 240
 - 姊妹项目：[DBConvertDB](https://github.com/doyoulaikeme/DBConvertDB)（12 种数据库互迁 + 校验）
 
 如果这个工具对你有用，star 一下就行。有具体场景（尤其是 WinForms 那种逻辑和界面混写的）想聊，评论区说，这类问题我基本都踩过。
+---
+
+## 附：粘贴到博客园时的三个字段
+
+**标题**（备选）：CSharpConvert：把 .NET 老项目翻成 Spring Boot，我怎么把"不花 token"的比例做到 76%~100%
+
+**摘要**：一个 net48 写的 .NET → Spring Boot 迁移工具：Roslyn 扫描出中间表示，模板生成骨架，规则转译业务方法，模型只兜底，最后 `mvn compile` 自动校验并自愈。六个样例实测自动翻译率 0%~100%，`ServiceDemo` 16/16 全自动、零 token。附三种安装形态与风险提示。
+
+**标签**：C#、.NET、Java、Spring Boot、代码迁移、Roslyn、AI
