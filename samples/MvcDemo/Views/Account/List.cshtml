@@ -1,0 +1,38 @@
+@model IEnumerable<MvcDemo.Controllers.Account>
+@{
+    ViewBag.Title = "账号列表";
+}
+<div class="page">
+    <h1>账号列表</h1>
+
+    <form asp-action="List" asp-controller="Account" method="get">
+        <label asp-for="keyword">用户名</label>
+        <input asp-for="keyword" type="text" placeholder="按用户名过滤" />
+        <button type="submit" class="btn-primary">查询</button>
+        <button type="button" class="btn" onclick="window.print()">打印</button>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>编号</th>
+                <th>用户名</th>
+                <th>姓名</th>
+                <th>状态</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.UserName</td>
+                    <td>@item.RealName</td>
+                    <td>@(item.Enabled ? "启用" : "停用")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" class="btn" asp-action="Logout">退出登录</button>
+</div>

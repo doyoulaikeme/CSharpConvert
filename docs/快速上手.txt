@@ -1,0 +1,35 @@
+CSharpConvert v1.0 便携版 — 30 秒上手
+================================================
+
+1. 解压整个文件夹（不要只拷 exe，DLL 必须和它在一起）。
+2. 双击  启动.bat  。缺 .NET Framework 4.8 会提示并给下载页。
+3. 界面里按 1 → 2 → 3 → 4 顺序走：
+   ① 扫描分析（只读，不动源工程）
+   ② 生成骨架（输出到新目录，别指向已有 Java 工程）
+   ③ AI 翻译（不配模型也能跑规则部分）
+   ④ 编译校验（需要 JDK + Maven，缺了会明确提示跳过）
+4. 命令行等价写法：csconvert scan / gen / translate / verify。
+
+目录里有什么
+  CsConvertGui.exe      图形界面
+  csconvert.exe         命令行
+  启动.bat              检测 .NET 4.8 并启动界面
+  使用说明.html         完整手册（双击浏览器打开）
+  风险提示.html         使用前必读
+  快速上手.txt          本文件
+  samples\              6 个可试跑的 C# 样例工程
+  screenshot-main.png   界面截图
+  其它 .dll             Roslyn、System.Text.Json 等依赖，勿删
+
+环境
+  · .NET Framework 4.8（Win10 1903+/Win11 自带）
+  · 编译生成物：JDK 8 或 17（与目标栈一致）+ Maven 3.6+
+  · 生成前端要 Node 18+（可选）
+  · AI 可选：本地 Ollama 或云端模型
+
+三条底线（详见 风险提示.html）
+  · 云端模型会把源码片段发出去，涉密项目只用本地模型。
+  · 生成代码能编译 ≠ 业务正确，上线前必须 golden test 双跑。
+  · 输出目录会覆盖同名文件，别指向你已有的工程。
+
+许可：MIT，按现状提供，无 SLA。

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CSharpConvert 风险提示</title>
+<style>
+  body { margin:0; padding:36px 20px 64px; background:#FBF7F4; color:#1F2328;
+         font:15px/1.75 "Microsoft YaHei","Segoe UI",system-ui,sans-serif; }
+  .wrap { max-width: 900px; margin:0 auto; }
+  h1 { font-size:25px; margin:0 0 4px; color:#9A3412; }
+  .sub { color:#7C6355; font-size:13.5px; margin-bottom:22px; }
+  .top { background:#FFF1EC; border:1px solid #F3C7B4; border-left:6px solid #D9480F; border-radius:10px;
+         padding:16px 20px; margin-bottom:22px; }
+  .top b { color:#9A3412; }
+  .item { background:#fff; border:1px solid #EADFD8; border-radius:10px; padding:16px 20px; margin-bottom:12px; }
+  .item h2 { font-size:15.5px; margin:0 0 8px; color:#111827; }
+  .lv { display:inline-block; font-size:11.5px; font-weight:700; color:#fff; border-radius:5px;
+        padding:1px 8px; margin-right:8px; vertical-align:2px; }
+  .l1 { background:#C2410C; } .l2 { background:#B7791F; } .l3 { background:#4B5563; }
+  ul { margin:6px 0 0; padding-left:22px; }
+  li { margin:4px 0; }
+  code { background:#F3EFEC; border-radius:4px; padding:1px 5px; font-family:Consolas,monospace; font-size:13px; }
+  .foot { color:#7C6355; font-size:12.5px; text-align:center; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>风险提示 — 使用前必读</h1>
+  <div class="sub">CSharpConvert v1.0 · 它会读你的 C# 源码、写出一套新工程、并把代码片段发给模型</div>
+
+  <div class="top">
+    <b>三件事先确认：</b>① 项目是否有 NDA / 保密要求——有的话<b>只能用本地模型</b>，云端调用等于把客户代码发出去；② 输出目录<b>不要</b>指向已有的 Java 工程，生成会覆盖同名文件；③ 编译通过不等于功能等价，上线前必须用原始 C# 的行为做 golden test 双跑。
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l1">高风险</span>源代码会离开你的机器</h2>
+    <ul>
+      <li>接云端模型（豆包方舟、DeepSeek、硅基流动等）时，工具会把<b>方法体、类名、字段、内联 SQL、编译报错</b>发到对应厂商接口。发的是片段不是整库，但仍然是完整业务代码。</li>
+      <li>源码里经常夹带连接字符串、密钥、内网地址、客户姓名等敏感信息，这些会一起进 IR 文档和模型请求。</li>
+      <li>做法：涉密/NDA 项目只用本地 Ollama 或 LM Studio；迁移前先跑一遍敏感信息扫描；报告文件（<code>reports\*.md</code>、<code>*-ir.json</code>）按代码密级管理，别随手发群里。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l1">高风险</span>生成代码不能直接上线</h2>
+    <ul>
+      <li>模型给的是“能编译的草稿”。SQL 拼接、越权、未做参数校验、事务缺失、并发问题、日志未脱敏——这些它都不会主动补。</li>
+      <li>典型的坑：原来 C# 里的 <code>string.Format</code> 拼 SQL 被直译成字符串拼接，Java 侧就变成注入点；WinForms 里“当前登录用户”取自 <code>Environment.UserName</code>，迁到 Web 后语义完全变了。</li>
+      <li>凡是涉及金额、权限、审批、病历、报表汇总的方法，必须人工逐行 review，不能因为“编译通过 + 翻译率 100%”就放过。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l1">高风险</span>输出目录会被写入与覆盖</h2>
+    <ul>
+      <li><code>gen</code> 和目标目录同名文件会被覆盖，<code>translate</code> 会改写 <code>@AI-BEGIN</code> 标记之间的内容。</li>
+      <li>把输出目录指到一个已有的 Java 工程，等于让工具去改你手写的代码。请每次用新目录，或先提交 Git 保证可回退。</li>
+      <li>工具不删除输出目录以外的任何东西，也不碰源 C# 工程（<code>scan</code> 只读），但“覆盖”这件事本身没有二次确认。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l2">中风险</span>“自动翻译率”不是质量指标</h2>
+    <ul>
+      <li>规则命中率高说明重复劳动被消掉了，不代表语义对。规则转译靠形状匹配（比如 <code>ExecuteNonQuery</code> + <code>new T{...}</code>），形状对、语义错的情况是存在的。</li>
+      <li>编译通过只证明语法和类型对得上。业务等价性要靠 golden test：同一批输入，C# 与 Java 两边输出逐字段比对。</li>
+      <li>UI 是“语义映射”不是像素还原：自定义绘制、第三方控件、复杂布局，生成页面只是起点。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l2">中风险</span>方言与框架差异会静默降级</h2>
+    <ul>
+      <li>T-SQL 里的 <code>EXEC</code>、<code>MERGE</code>、<code>PIVOT</code>、<code>OUTPUT</code>、<code>#临时表</code>、<code>TRY_CAST</code>、<code>FOR XML</code> 没有等价物，只记 warning，不会瞎改——但要人去补。</li>
+      <li>Razor 的 <code>@if/@foreach</code>、<code>Html.Partial</code>、Tag Helper 动态属性不翻译，页面按静态结构生成。</li>
+      <li>MVC 的 <code>RouteConfig</code> 自定义路由规则不解析，只按 <code>{controller}/{action}</code> 推导；属性路由支持。</li>
+      <li>表结构、索引、数据不迁——那部分用 DBConvertDB。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l2">中风险</span>环境依赖与构建链</h2>
+    <ul>
+      <li>需要 JDK 与栈匹配（<code>java8</code>→JDK 8，<code>java17</code>→JDK 17），需要 Maven 3.6+。不匹配时编译失败，错误会写进 <code>reports/compile_errors.txt</code>。</li>
+      <li>首次 <code>mvn compile</code> 要联网下载 Spring Boot、MyBatis-Plus 等依赖，内网无外网会失败；建议提前配好私服或本地仓库。</li>
+      <li>生成的前端要 <code>npm install</code>，Node 18+；依赖版本随模板固定，安全公告出来需自己升级。</li>
+      <li>输出路径含 <code>#</code> 时 Vite 构建会失败，换路径即可。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l2">中风险</span>凭据与配置文件</h2>
+    <ul>
+      <li>AI Key 用 Windows DPAPI（CurrentUser）加密存在 <code>%APPDATA%\CsConvertJava\ai.json</code>，只有本机同一账户能解。别把这个文件拷给别人，也别提交到仓库。</li>
+      <li>命令行 <code>--key</code> 参数会出现在进程命令行和历史记录里，多人共用机器时优先用配置文件或环境变量。</li>
+      <li>生成的 <code>application.yml</code> 里数据库账号密码是占位符，别把生产密码直接填进去再提交。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l3">需注意</span>许可证与合规</h2>
+    <ul>
+      <li>本工具 MIT。生成工程引入的 Spring Boot（Apache-2.0）、MyBatis-Plus（Apache-2.0）、Vue / Element Plus（MIT）等需按各自许可证使用。</li>
+      <li>模型输出的代码，其版权与合规性由使用者自行判断；有的企业内控要求“AI 生成代码需标注来源并人工复核”，按你们的流程走。</li>
+      <li>迁移代码属于二次开发，原系统的商业授权、软著归属需要事先确认。</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <h2><span class="lv l3">需注意</span>无担保、无 SLA</h2>
+    <ul>
+      <li>按 MIT “按现状”提供，不承诺任何迁移结果适用于你的业务场景。</li>
+      <li>因使用本工具造成的代码丢失、工期延误、生产事故，由使用者自行承担。</li>
+      <li>它是把重复劳动压缩掉的辅助工具，不是替代架构评审和测试的自动化系统。</li>
+    </ul>
+  </div>
+
+  <div class="foot">读到这里就可以开始了：先 <code>scan</code> 一个小工程看报告 → 再 <code>gen</code> 到一个空目录 → 有模型再 <code>translate</code> → 最后 <code>verify</code>。</div>
+</div>
+</body>
+</html>

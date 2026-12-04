@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CSharpConvert 使用说明</title>
+<style>
+  :root { --ink:#1B2330; --sub:#5A6B82; --line:#E3E8EF; --accent:#2F6BFF; --bg:#F6F8FB; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:36px 20px 64px; background:var(--bg); color:var(--ink);
+         font:15px/1.75 "Microsoft YaHei","Segoe UI",system-ui,sans-serif; }
+  .wrap { max-width: 960px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.2px; }
+  .sub { color:var(--sub); font-size:13.5px; margin-bottom:26px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 26px; margin-bottom:18px;
+          box-shadow:0 1px 2px rgba(16,24,40,.04); }
+  h2 { font-size:17.5px; margin:0 0 12px; padding-left:10px; border-left:4px solid var(--accent); line-height:1.3; }
+  h3 { font-size:14.5px; margin:18px 0 6px; color:#26313F; }
+  p, li { margin:6px 0; }
+  ol, ul { padding-left:22px; }
+  code { background:#EEF2F7; border-radius:5px; padding:1.5px 6px; font-family:Consolas,"Courier New",monospace; font-size:13px; }
+  pre { background:#0F172A; color:#E7EDF7; border-radius:10px; padding:14px 16px; overflow:auto; font-size:13px; line-height:1.6; }
+  pre code { background:none; color:inherit; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 4px; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#F2F5FA; font-weight:600; }
+  .tip { background:#F0F6FF; border:1px solid #CFE0FF; border-radius:10px; padding:12px 16px; margin:12px 0; font-size:14px; }
+  .warn { background:#FFF7ED; border:1px solid #FBD9A5; border-radius:10px; padding:12px 16px; margin:12px 0; font-size:14px; color:#7C2D12; }
+  .ok { color:#047857; font-weight:600; }
+  .muted { color:var(--sub); font-size:13px; }
+  .steps { counter-reset:s; list-style:none; padding-left:0; }
+  .steps > li { counter-increment:s; position:relative; padding-left:38px; margin:10px 0; }
+  .steps > li::before { content:counter(s); position:absolute; left:0; top:2px; width:24px; height:24px; border-radius:50%;
+      background:var(--accent); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .foot { color:var(--sub); font-size:12.5px; text-align:center; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>CSharpConvert — .NET 遗留代码转 Spring Boot</h1>
+  <div class="sub">便携版 v1.0 · Windows x64 · .NET Framework 4.8 · 规则优先，翻不动的交给 AI</div>
+
+  <div class="card">
+    <h2>一、它能做什么</h2>
+    <p>把一个 C# 工程读成中间表示，生成一套能编译的 <b>Spring Boot + Vue3</b> 骨架，再把业务方法体逐方法翻成 Java，最后用 Maven 编译验证。</p>
+    <ul>
+      <li>源工程：WinForms、WPF、ASP.NET Web API、ASP.NET MVC、.NET Core Web API（含 Razor / cshtml 页面）。</li>
+      <li>目标栈：<code>java8</code> = Spring Boot 2.7.18 + Java 8，<code>java17</code> = Spring Boot 3.2.5 + Java 17；持久层 MyBatis-Plus，前端 Vue3 + Element Plus。</li>
+      <li>能翻的用规则翻（不花 token、可复现），翻不动的才调模型；模型给的代码要过编译才算数。</li>
+      <li>内联 T-SQL 顺手改写成 MySQL 方言；WinForms/WPF 的控件树按模板生成 Vue 页面，按钮事件直接打后端接口。</li>
+    </ul>
+    <div class="tip">它<b>不是</b>“一键把整个项目变成 Java”。它做的是把 60%~80% 的重复劳动（实体、DTO、CRUD、接口、页面骨架、方言改写）先做成能编译的成品，剩下的业务语义由规则 + 模型 + 人一起收尾。</div>
+  </div>
+
+  <div class="card">
+    <h2>二、运行环境</h2>
+    <table>
+      <tr><th>项目</th><th>要求</th></tr>
+      <tr><td>操作系统</td><td>Windows 10 1903+ / Windows 11（x64）；Win7 SP1 需装 .NET Framework 4.8</td></tr>
+      <tr><td>.NET</td><td>.NET Framework 4.8（<code>启动.bat</code> 会检测，缺了给下载页）</td></tr>
+      <tr><td>JDK</td><td>编译生成物需要：<code>java8</code> 栈用 JDK 8，<code>java17</code> 栈用 JDK 17。只做扫描/生成可以不装。</td></tr>
+      <tr><td>Maven</td><td>3.6 及以上，且 <code>mvn</code> 在 PATH 里。没有也能用，只是跳过编译校验并明确提示。</td></tr>
+      <tr><td>Node</td><td>18+，只有你要把生成的前端 <code>npm install &amp;&amp; npm run dev</code> 跑起来时才需要。</td></tr>
+      <tr><td>AI（可选）</td><td>本地 Ollama，或豆包方舟 / DeepSeek 等云端。不配模型，规则能翻的部分照常工作。</td></tr>
+    </table>
+    <p class="muted">JDK 与栈不匹配是最常见的失败：<code>java17</code> 栈用 JDK 8 编译会报 “invalid target release: 17”，换 JDK 或改 <code>--stack java8</code>。</p>
+  </div>
+
+  <div class="card">
+    <h2>三、开始用</h2>
+    <div class="tip"><b>两种形态：</b>安装包（<code>CSharpConvert-Setup-1.0.0.exe</code>）双击一路下一步，桌面/开始菜单有快捷方式，安装前会显示风险须知；便携版（<code>CSharpConvert-win-x64-v1.0.zip</code>）解压后双击 <code>启动.bat</code>，不写注册表。</div>
+    <ol class="steps">
+      <li><b>扫描分析</b>：选源工程目录（.sln / .csproj 所在目录），点「扫描分析」。只读，不改源工程，产出 IR 和迁移评估报告。</li>
+      <li><b>生成骨架</b>：选输出目录、目标栈、Java 包名，点「生成骨架」。得到 pom.xml、Application、DTO/Service/Controller/Mapper、Vue 页面。</li>
+      <li><b>AI 翻译</b>：配好模型后点「AI 翻译」。先规则转译，翻不动的调模型，只回填 <code>@AI-BEGIN</code> 标记之间。</li>
+      <li><b>编译校验</b>：自动跑 <code>mvn compile</code>；失败会把错误写进 <code>reports/compile_errors.txt</code>，可以再点「编译自愈」让模型改几轮。</li>
+    </ol>
+    <h3>界面怎么用</h3>
+    <p><img src="screenshot-main.png" alt="CSharpConvert 主界面" style="width:100%;border:1px solid #E3E8EF;border-radius:10px;"></p>
+    <p class="muted">左：三张参数卡片（源工程 / 输出与目标栈 / AI 模型）；右：四个操作按钮 + 实时日志；底部状态栏；右上角标题栏带应用图标。</p>
+    <ul>
+      <li>左侧三张卡片：① 源工程（路径、类型识别结果）② 输出与目标栈（输出目录、java8/java17、包名）③ AI 模型（服务商、地址、模型、Key）。</li>
+      <li>右侧操作栏四个按钮对应上面四步，日志面板实时滚动，右上角「清空 / 复制」方便贴给别人看。</li>
+      <li>底部状态栏显示当前步骤与进度，右上角 Toast 报结果（保存配置、扫描完成、生成 N 个文件、编译通过）。</li>
+      <li>安全校验失败、找不到 pom、目录不存在这类硬错误会用自绘对话框说明原因，不是一屏堆栈。</li>
+    </ul>
+    <div class="warn">输出目录会写入生成物。同一个目录重复生成会覆盖同名文件，<b>不要指向你已有的 Java 工程</b>；建议每次给一个新目录，跑坏了直接删。</div>
+  </div>
+
+  <div class="card">
+    <h2>四、命令行（批量、脚本、CI 都用它）</h2>
+<pre><code>csconvert scan &lt;工程路径&gt; [--out project-ir.json]
+csconvert gen &lt;工程路径&gt; --out &lt;输出目录&gt; [--stack java8|java17] [--package com.example.demo]
+csconvert translate --out &lt;输出目录&gt; [--only 方法名] [--provider ...] [--url ...] [--model ...] [--key ...] [--force] [--fix 2]
+csconvert repair --out &lt;输出目录&gt; [--rounds 3]
+csconvert verify --out &lt;输出目录&gt; [--timeout 300]
+csconvert ai init | test | models</code></pre>
+    <p>参数说明：</p>
+    <ul>
+      <li><code>--stack</code>：目标技术栈，默认 <code>java8</code>。</li>
+      <li><code>--package</code>：Java 包名，默认 <code>com.example.demo</code>。</li>
+      <li><code>--only</code>：只翻某个方法，调试时很省。</li>
+      <li><code>--provider / --url / --model / --key</code>：临时覆盖 AI 配置，不写进 ai.json。</li>
+      <li><code>--fix N</code>：翻译后自动编译失败时，喂回模型自愈 N 轮，<code>0</code> 表示关闭（默认 2）。</li>
+      <li><code>--force</code>：已经有翻译结果也重翻。</li>
+    </ul>
+    <p>典型流程：</p>
+<pre><code>csconvert scan samples\WinFormsDemo --out out\winforms-ir.json
+csconvert gen  samples\WinFormsDemo --out out\java-winforms --stack java8 --package com.example.demo
+csconvert translate --out out\java-winforms
+csconvert verify --out out\java-winforms --timeout 240</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>五、生成的工程长什么样</h2>
+<pre><code>java-winforms\
+├── pom.xml                      Spring Boot + MyBatis-Plus（可选前端打包）
+├── src\main\java\...\            Application / Result / DTO / Service / Controller / Mapper
+├── src\main\resources\          application.yml
+├── frontend\                    Vue3 + Element Plus（package.json / vite.config.js / src）
+└── reports\
+    ├── report_时间.md            迁移评估：页面、接口、服务、SQL、无法转换项
+    ├── ai_translate_时间.md      每个方法怎么翻的：规则 / 前端 / 模型 / 跳过
+    └── compile_errors.txt       编译失败时的原始报错（只在失败时出现）</code></pre>
+    <p>业务方法体里有标记：</p>
+<pre><code>public Object login(LoginFormRequest req) {
+    // @AI-BEGIN login
+    // 原始 C#: btnLogin_Click（btnLogin.Click）
+    // ...C# 原文以注释保留...
+    // @AI-END login
+}</code></pre>
+    <p>模型只允许替换两个标记之间的内容，方法签名、类结构、模板生成的部分都不会被改，所以可以反复重跑。</p>
+  </div>
+
+  <div class="card">
+    <h2>六、AI 配置（可选）</h2>
+    <ul>
+      <li>配置文件：<code>%APPDATA%\CsConvertJava\ai.json</code>，首次运行 <code>csconvert ai init</code> 或界面里保存生成。</li>
+      <li>Key 用 Windows DPAPI（CurrentUser）加密后落盘，前缀是 <code>dpapi:</code>；换机器或换账户解不开，需要重填。</li>
+      <li>预设十家：<code>ollama</code>、<code>lmstudio</code>、<code>vllm</code>、<code>ark</code>（豆包方舟）、<code>deepseek</code>、<code>siliconflow</code>、<code>dashscope</code>、<code>zhipu</code>、<code>openai</code>、<code>custom</code>。</li>
+      <li>环境变量可以覆盖：<code>CSCONVERT_AI_PROVIDER</code>、<code>CSCONVERT_AI_URL</code>、<code>CSCONVERT_AI_MODEL</code>、<code>CSCONVERT_AI_KEY</code>。</li>
+      <li>默认本地 Ollama：<code>http://127.0.0.1:11434</code> + <code>qwen2.5-coder:14b</code>。没装 Ollama 时规则翻译照常，模型那一档会失败并记录。</li>
+    </ul>
+    <div class="warn">接云端模型意味着<b>源代码会被发出去</b>——发的是方法体、类名、SQL 和报错，不是整库，但仍然是客户代码。涉密项目、有 NDA 的项目，只用本地模型或干脆不配。</div>
+  </div>
+
+  <div class="card">
+    <h2>七、常见问题</h2>
+    <h3>1. 双击没反应</h3>
+    <p>缺 .NET Framework 4.8。用 <code>启动.bat</code> 启动会明确提示；也可以命令行跑 <code>csconvert.exe</code> 看报错。</p>
+    <h3>2. 提示“未找到 mvn，跳过编译”</h3>
+    <p>安装 Maven 并把 <code>bin</code> 加进 PATH；确认 <code>mvn -v</code> 能输出。工具不会假装编译成功，跳过就是跳过。</p>
+    <h3>3. 编译报 invalid target release: 17</h3>
+    <p>栈和 JDK 不匹配。<code>java17</code> 栈要 JDK 17，<code>java8</code> 栈要 JDK 8。查看 <code>JAVA_HOME</code> 指向哪个版本。</p>
+    <h3>4. 生成的页面起不来</h3>
+    <p>先进 <code>frontend</code> 目录 <code>npm install</code>；国内网络慢可换镜像源。Node 需要 18 以上。</p>
+    <h3>5. 输出路径带 # 就失败</h3>
+    <p>Vite/Rollup 的路径解析限制，换个没有 <code>#</code> 的目录即可，<code>gen</code> 会打印提示。</p>
+    <h3>6. 翻译完编译过了，但业务不对</h3>
+    <p>编译通过只是最低门槛。<b>必须</b>用原始 C# 的行为做 golden test 双跑：同样的输入，比较两边输出。报表、金额、权限这几类尤其要核。</p>
+    <h3>7. 想只翻一个方法看看效果</h3>
+    <p><code>csconvert translate --out 目录 --only 方法名 --force</code>。</p>
+    <h3>8. 界面里的 Key 保存后去哪了</h3>
+    <p><code>%APPDATA%\CsConvertJava\ai.json</code>，Key 是 DPAPI 密文。拷给别人没用，也不会写进生成物和日志。</p>
+  </div>
+
+  <div class="card">
+    <h2>八、这次发布的验证记录</h2>
+    <ul>
+      <li><span class="ok">通过</span> CLI 帮助：scan / gen / translate / repair / verify / ai 六个子命令正常。</li>
+      <li><span class="ok">通过</span> 界面启动：窗口标题「CSharpConvert — .NET 遗留代码转 Spring Boot」，响应正常，可正常关闭。</li>
+      <li><span class="ok">通过</span> 端到端（samples\ServiceDemo）：扫描 1 窗体 2 事件 1 服务类 → 生成 17 个文件 → 翻译 16/16 全部由规则完成（0 token）→ <code>mvn compile</code> 通过，自动翻译率 100%。</li>
+    </ul>
+    <p class="muted">以上为 2026-12-04 在本发布包同一份二进制上的实测。换工程、换栈仍建议先拿一个小工程跑通全流程。</p>
+  </div>
+
+  <div class="foot">CSharpConvert v1.0 · MIT 许可 · 使用前请阅读同目录《风险提示.html》</div>
+</div>
+</body>
+</html>
