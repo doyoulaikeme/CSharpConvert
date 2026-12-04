@@ -17,6 +17,8 @@
 | 内置运行时安装包 | `CSharpConvert-Setup-1.0.0-with-dotnet48.exe` | 122.16 MB | Win7 SP1、内网无外网、不确定有没有 4.8 的机器 |
 | 便携版 | `CSharpConvert-win-x64-v1.0.zip` | 7.78 MB | 解压双击 `启动.bat`，不写注册表 |
 
+下载地址集中在 [Releases · v1.0.0](https://github.com/doyoulaikeme/CSharpConvert/releases/tag/v1.0.0)，SHA-256 见 `docs/SHA256SUMS.txt`（或 Release 里的同名文件）。
+
 1. 运行安装包（或解压便携版后双击 `启动.bat`）。
 2. 安装前会显示一页**风险须知**：源码外发、输出覆盖、编译通过≠正确、环境依赖、免责。
 3. 装完按界面顺序 ① 扫描 → ② 生成 → ③ 翻译 → ④ 校验 走一遍，`samples\ServiceDemo` 可以在不接模型的情况下跑出 100% 自动翻译率并编译通过。
